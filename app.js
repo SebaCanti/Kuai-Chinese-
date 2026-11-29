@@ -416,7 +416,7 @@
   function loadCedict() {
     if (cedict) return Promise.resolve(cedict);
     if (!cedictLoading) {
-      cedictLoading = fetchWithTimeout('cedict.txt?v=34', 30000)
+      cedictLoading = fetchWithTimeout('cedict.txt?v=35', 30000)
         .then(res => res.ok ? res.text() : Promise.reject(new Error('cedict ' + res.status)))
         .then(txt => {
           const map = new Map();
@@ -462,7 +462,7 @@
   function loadPosLexicon() {
     if (posEn) return Promise.resolve(posEn);
     if (!posLoading) {
-      posLoading = fetchWithTimeout('pos-en.txt?v=34', 20000)
+      posLoading = fetchWithTimeout('pos-en.txt?v=35', 20000)
         .then(res => res.ok ? res.text() : Promise.reject(new Error('pos ' + res.status)))
         .then(txt => {
           const code = { a: 'adj', r: 'adv', v: 'verb' };
@@ -1184,12 +1184,17 @@
     if (item) openWordCard(item);
   });
 
-  dictBoard.addEventListener('click', (e) => {
+  // Open a word card from a chip (piles via deck, or 新词 chips below the piles).
+  function openChipWord(e) {
     const chip = e.target.closest('.chip');
     if (!chip) return;
     const item = getDict().find(d => d.id === Number(chip.dataset.id));
     if (item) openWordCard(item);
-  });
+  }
+  dictBoard.addEventListener('click', openChipWord);
+  // 新词 lives outside #dict-board, so it needs its own listener.
+  const dictNew = $('#dict-new');
+  if (dictNew) dictNew.addEventListener('click', openChipWord);
 
   // Any speaker button anywhere plays its data-speak text
   document.addEventListener('click', (e) => {
